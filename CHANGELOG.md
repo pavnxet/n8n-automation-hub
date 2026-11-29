@@ -5,6 +5,45 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.6.0] — 2026-11-29
+
+Cloudflare Workers build of the MCP server: the same knowledge base over Streamable HTTP.
+
+### Added — `worker/`
+
+- `src/index.js`: a port of the stdio server to the Workers runtime. `POST /mcp` speaks MCP
+  (initialize, tools/list, tools/call, resources/*), `GET /health` reports counts.
+- Eight tools ported: `search_operations`, `search_nodes`, `get_node`, `get_operation`,
+  `list_triggers`, `resolve_enum`, `validate_workflow`, `get_reference`. Same hybrid ranking and
+  the same schema-aware validation as the Python build, including the missing-URL case.
+- `wrangler.toml` for `wrangler deploy`, `test.mjs` (22 checks, offline), `README.md`.
+- Deployed as `n8n-automation-hub-mcp` and live on workers.dev.
+
+### Deliberately not ported
+
+`plan_workflow`, `generate_workflow`, `debug_workflow`, `analyze_data_flow`, `audit_workflow`,
+the community and MCP catalogues, and the live-n8n tools. They depend on Python modules with no
+Workers equivalent; the Worker advertises the gap in `checked.expressions: false` and in its
+`/health` note rather than pretending to cover it.
+
+### Architecture note
+
+The data is **not** bundled: 17 MB does not fit a 3 MB bundle. The Worker reads the committed
+JSON from the repository over HTTPS and relies on the edge cache. This makes the repository's
+public readability a runtime dependency — `/health` surfaces an `upstream 404` when it is not.
+
+### Verified
+
+- 22/22 checks in `worker/test.mjs`, offline against the repository's own files.
+- Deployed script byte-identical to `worker/src/index.js` (verified by downloading it back).
+- `GET /health` returns the tool list and protocol version from the live edge endpoint.
+- **Not verified:** a `POST /mcp` call against the live endpoint — the sandbox cannot POST to
+  `*.workers.dev`, so tool behaviour at the edge is proven only by the local harness.
+- **Blocked:** the knowledge base returns 404 at the edge because the repository is private;
+  see the README for the three ways to fix that.
+
+---
+
 ## [1.5.1] — 2026-11-17
 
 Documentation audit. The docs had drifted behind three releases of features, and nothing was

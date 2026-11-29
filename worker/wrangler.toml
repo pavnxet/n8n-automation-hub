@@ -1,0 +1,10 @@
+# Deploy from your own machine (needs `wrangler login`; this repo's CI cannot reach the
+# Cloudflare API, so the first deploy went through the Cloudflare connector instead).
+name = "n8n-automation-hub-mcp"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# No bindings, no KV, no R2: the Worker reads the knowledge base from the public repository
+# over HTTPS and lets Cloudflare's edge cache hold it for an hour.
+[vars]
+# KB_RAW_BASE is compiled into src/index.js (const RAW); change it there to fork.
