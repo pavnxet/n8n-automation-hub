@@ -34,8 +34,6 @@ const ops = () => load("ops", () => lines("knowledge-base/indexes/operations.jso
 const enums = () => load("enums", async () => (await get("knowledge-base/indexes/resources-operations.json")).nodes || {});
 const aliases = () => load("alias", async () => {
   const base = (await get("server/aliases.json").catch(() => ({ nodes: {} }))).nodes || {};
-  // every `<App>Trigger` inherits its app's phrases plus a "trigger" variant, so "when a new
-  // row appears in Google Sheets" resolves to the trigger and not the action node
   const byLower = Object.fromEntries(Object.keys(base).map((k) => [k.toLowerCase(), k]));
   for (const row of await nodes()) {
     const t = row.type || "";
@@ -82,7 +80,6 @@ async function enumTable(...keys) {
   return null;
 }
 
-/* ---------------------------------------------------------------- scoring */
 function lev(a, b, cap = 2) {
   if (a === b) return 0;
   if (Math.abs(a.length - b.length) > cap) return cap + 1;
@@ -197,7 +194,6 @@ async function search(q, o = {}) {
   };
 }
 
-/* ---------------------------------------------------------------- per-layer search */
 function rankRows(rows, qt, qn, textOf, extra = () => 0) {
   const out = [];
   for (const row of rows) {
@@ -269,7 +265,6 @@ async function unified(query, o = {}) {
   };
 }
 
-/* ---------------------------------------------------------------- expressions */
 const STATIC_GLOBALS = new Set(["$json", "$binary", "$node", "$items", "$item", "$input", "$parameter", "$now", "$today", "$vars", "$env", "$execution", "$workflow", "$runIndex", "$itemIndex", "$jmespath", "$if", "$ifEmpty", "$max", "$min", "$fromAI", "$evaluateExpression", "$evaluate", "$number", "$string", "$thisItem", "$position", "$mode"]);
 let GLOBALS = null;
 async function documentedGlobals() {
@@ -324,7 +319,6 @@ async function checkExpressions(text, nodeNames) {
   return problems;
 }
 
-/* ---------------------------------------------------------------- validation */
 const NON_INPUT = new Set(["notice", "hidden", "informational", "callout"]);
 function visible(p, vals) {
   const d = p.displayOptions;
@@ -440,7 +434,6 @@ async function validate(wfIn, opts = {}) {
   };
 }
 
-/* ---------------------------------------------------------------- planner */
 const VERB_OPS = {
   send: ["send", "post", "sendMessage"], post: ["post", "send"], create: ["create", "insert", "add"],
   add: ["add", "create", "append"], append: ["append", "appendOrUpdate", "add"],
@@ -577,7 +570,6 @@ async function plan(request, maxSteps = 8) {
   };
 }
 
-/* ---------------------------------------------------------------- tools */
 const CATS = ["app-node", "trigger-node", "core-node", "cluster-root-node", "cluster-sub-node"];
 const LAYERS = ["nodes", "operations", "reference", "credentials", "community", "mcp", "templates"];
 const TOOLS = [
@@ -659,7 +651,7 @@ async function callTool(name, a) {
     return { count: rows.length, total: (await credentials()).length, results: rows };
   }
   if (name === "search_reference") {
-    const rows = a.kind ? (await searchLayer("reference", a.query, a.limit ?? 8)).filter((r) => true) : await searchLayer("reference", a.query, a.limit ?? 8);
+    const rows = await searchLayer("reference", a.query, a.limit ?? 8);
     return { count: rows.length, results: rows, kinds: ["expressions", "env-vars", "releases", "breaking-changes"] };
   }
   if (name === "get_reference") {
