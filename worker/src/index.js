@@ -8,6 +8,7 @@
  * the edge cache, so a knowledge-base refresh needs no redeploy.
  */
 const RAW = "https://raw.githubusercontent.com/pavnxet/n8n-automation-hub/main";
+const KBV = "?v=20261130";   // bump to bypass a cached upstream response
 const TTL = 3600;
 const PROTO = "2024-11-05";
 const INFO = { name: "n8n-automation-hub-worker", version: "2.0.0" };
@@ -19,7 +20,7 @@ const nrm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
 const uniq = (a) => [...new Set(a)];
 
 async function get(path, asJson = true) {
-  const r = await fetch(`${RAW}/${path}`, { cf: { cacheEverything: true, cacheTtl: TTL } });
+  const r = await fetch(`${RAW}/${path}${KBV}`, { cf: { cacheEverything: true, cacheTtl: TTL } });
   if (!r.ok) throw new Error(`upstream ${r.status} for ${path}`);
   return asJson ? r.json() : r.text();
 }
@@ -734,11 +735,12 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
-      let kb = {};
-      try {
-        const list = await nodes();
-        kb = { nodes: list.length, operations: (await ops()).length, triggers: (await triggers()).length, credentials: (await credentials()).length };
-      } catch (e) { kb = { error: e.message }; }
+      const probes = await Promise.allSettled([nodes(), ops(), triggers(), credentials()]);
+      const names = ["nodes", "operations", "triggers", "credentials"];
+      const kb = {};
+      probes.forEach((r, i) => { if (r.status === "fulfilled") kb[names[i]] = r.value.length; });
+      const failed = probes.map((r, i) => (r.status === "rejected" ? `${names[i]}: ${r.reason.message}` : null)).filter(Boolean);
+      if (failed.length) kb.errors = failed;
       return Response.json({ server: INFO, protocol: PROTO, transport: "streamable-http", endpoint: "POST /mcp", tools: TOOLS.map((t) => t.name), knowledge_base: kb, data_source: RAW, note: "Read-only subset. The Python build at /server has generation, debugging, audit and live n8n tools." }, { headers: { "cache-control": "no-store" } });
     }
     if (url.pathname !== "/mcp") return Response.json({ error: "not found", endpoints: ["GET /", "GET /health", "POST /mcp"] }, { status: 404 });

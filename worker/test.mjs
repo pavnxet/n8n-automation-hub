@@ -10,7 +10,7 @@ globalThis.fetch = async (input) => {
   const url = String(input);
   const i = url.indexOf("/main/");
   if (i === -1) throw new Error(`unexpected fetch ${url}`);
-  const rel = url.slice(i + 6);
+  const rel = url.slice(i + 6).split("?")[0];
   try {
     return new Response(await readFile(path.join(ROOT, rel), "utf8"), { status: 200 });
   } catch {
