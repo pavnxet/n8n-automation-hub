@@ -226,7 +226,7 @@ Full field reference: `knowledge-base/README.md`. Building rules: `knowledge-bas
 | `indexes/resources-operations.json` | Internal `resource` / `operation` / `authentication` values for 521 nodes |
 | `indexes/nodes.jsonl` | One line per node: id, type, typeVersion, operations, description |
 | `indexes/keywords.json` | 2,604 keywords mapped to node ids |
-| `indexes/triggers.json` | All 107 nodes flagged as triggers (91 in the trigger-node category, plus core ones like Webhook) |
+| `indexes/triggers.json` | All 108 nodes flagged as triggers (91 in the trigger-node category, plus core ones like Webhook) |
 | `indexes/ai-tools.json` | Every node usable as an AI Agent tool |
 | `indexes/credentials.json` | 322 credential types with auth methods |
 

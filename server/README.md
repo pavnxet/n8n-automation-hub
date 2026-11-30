@@ -22,7 +22,7 @@ Twenty-four tools in five groups. Full contracts and examples: [`../docs/mcp-too
 | `search_nodes` | discovery without pinning an operation |
 | `get_node` | one record; opt into `operations`, `schema`, `params`, `events`, `issues`, `examples` |
 | `get_operation` | one operation's parameters and options |
-| `list_triggers` | how a workflow can start (107 trigger nodes) |
+| `list_triggers` | how a workflow can start (108 trigger nodes) |
 | `resolve_enum` | "Append Row" → `append` |
 | `search_community_nodes` | third-party npm packages, with a trust warning |
 | `search_mcp_servers` / `get_mcp_server` | external MCP servers an agent can call, with trust level and downloads |

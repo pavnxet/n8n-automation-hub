@@ -24,7 +24,7 @@ no Python:
 | `search_nodes` | yes | node-level results only |
 | `get_node` | yes | summary, plus `sections` for operations / schema / params / events / issues |
 | `get_operation` | yes | parameters and options for one operation |
-| `list_triggers` | yes | 107 trigger nodes |
+| `list_triggers` | yes | 108 trigger nodes |
 | `resolve_enum` | yes | display label → internal value |
 | `validate_workflow` | yes | required parameters (visibility-aware), types, enums, `typeVersion`, connections, duplicate names, secrets |
 | `get_reference` | yes | expressions, env vars, releases, breaking changes |

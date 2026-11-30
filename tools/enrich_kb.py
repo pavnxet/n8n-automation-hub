@@ -137,6 +137,27 @@ def configure(kb=None, base=None, langchain=None):
         LC = os.path.abspath(langchain)
 
 
+def write_trigger_index(kb_dir, recs, today):
+    """Rewrite indexes/triggers.json from records.
+
+    build_kb.py writes it before enrichment, when `is_trigger` is still name-derived — which
+    misses Webhook, recognised only from the package's `trigger` group. Enrichment therefore
+    owns this index, so it can never disagree with the records.
+    """
+    import json as _json
+    import os as _os
+    rows = [{"id": r["id"], "workflow_type": r.get("workflow_type"), "name": r["name"],
+             "category": r["category"], "type_version": r.get("type_version"),
+             "trigger_methods": r.get("trigger_methods") or [], "doc_url": r.get("doc_url")}
+            for r in recs.values() if r.get("is_trigger")]
+    rows.sort(key=lambda t: (t["category"], t["name"].lower()))
+    path = _os.path.join(kb_dir, "indexes", "triggers.json")
+    with open(path, "w", encoding="utf-8") as fh:
+        _json.dump({"generated": today, "count": len(rows), "triggers": rows}, fh,
+                   indent=2, ensure_ascii=False)
+    return len(rows)
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser(description="Add exact node schemas from the npm packages.")
@@ -314,6 +335,9 @@ def main():
                         for o in r["operations"]][:60],
                 "desc": r["description"], "doc": r["doc_url"],
             }, ensure_ascii=False) + "\n")
+
+    n_trig = write_trigger_index(KB, recs, TODAY)
+    print(f"trigger index rewritten: {n_trig} nodes")
 
     # operations index with internal values
     with open(os.path.join(KB, "indexes", "operations.jsonl"), "w") as fh:

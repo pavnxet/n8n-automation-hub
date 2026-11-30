@@ -5,6 +5,36 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.6.1] — 2026-11-30
+
+Fixed a data bug the edge deployment exposed: the trigger index disagreed with the records.
+
+### Fixed
+
+- `indexes/triggers.json` listed **107** triggers while `indexes/nodes.jsonl` — and therefore the
+  Worker's `/health` — reported **108**. Cause: `build_kb.py` writes the trigger index *before*
+  enrichment, when `is_trigger` is still derived from the node name; Webhook is only recognised
+  from the package's `trigger` group, so it was dropped. Enrichment now owns the index, and
+  `tools/rebuild_indexes.py` regenerates it from the records alone (no docs clone, no npm), so the
+  two cannot diverge again.
+- Docs corrected 107 → 108 in `README.md`, `knowledge-base/README.md`, `server/README.md` and
+  `worker/README.md`; `tools/check_docs.py` now asserts 108.
+
+### Note on a full rebuild
+
+`build_kb.py` against today's docs clone yields **3,905** operations rather than the committed
+3,848 — the n8n docs have moved since the 2026-11-17 snapshot. That is a separate, deliberate
+refresh, so this release changes only the derived index rather than silently absorbing 13 days of
+upstream edits.
+
+### Verified
+
+- `tools/rebuild_indexes.py` → 108 triggers, Webhook present.
+- 114 unit tests, 63 protocol checks, validator and security scan clean, doc checker clean.
+- Live `GET /health` on the Worker reports `{nodes: 531, operations: 3848, triggers: 108}`.
+
+---
+
 ## [1.6.0] — 2026-11-29
 
 Cloudflare Workers build of the MCP server: the same knowledge base over Streamable HTTP.
