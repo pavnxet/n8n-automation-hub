@@ -680,7 +680,6 @@ async function callTool(name, a) {
   return { error: `unknown tool: ${name}` };
 }
 
-/* ---------------------------------------------------------------- protocol */
 const ok = (id, result) => ({ jsonrpc: "2.0", id, result });
 const bad = (id, code, message) => ({ jsonrpc: "2.0", id, error: { code, message } });
 function envelope(p, isError = false) {
