@@ -5,6 +5,31 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.7.1] — 2026-11-30
+
+Two edge-build fixes found by deploying it.
+
+### Fixed
+
+- **`.gitignore` hid a data file.** The secret guard lists `credentials.json`, which also matched
+  the generated `knowledge-base/indexes/credentials.json`, so the index was never committed and
+  the Worker fetched a 404 for the file it depends on. The rule is now narrowed with a negation.
+- **A cached 404 outlived the fix.** The failed response sat in the edge cache for the full hour
+  TTL. Every upstream fetch now carries `?v=<KBV>`, so bumping one constant bypasses a poisoned
+  entry instead of waiting it out.
+- **`/health` was all-or-nothing.** One unreachable file blanked the whole report. It now probes
+  the four indexes with `Promise.allSettled` and lists failures under `kb.errors` alongside the
+  counts that did resolve.
+
+### Verified
+
+- 52/52 worker checks after the changes.
+- Live `GET /health` reports `{nodes: 531, operations: 3848, triggers: 108, credentials: 322}`
+  on edge build 2.0.1.
+- Deployed script is byte-identical to `worker/src/index.js`.
+
+---
+
 ## [1.7.0] — 2026-11-30
 
 The edge build became an assistant rather than a lookup table, and gained the knowledge it was

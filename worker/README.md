@@ -9,7 +9,7 @@ POST /mcp         JSON-RPC 2.0 (MCP): initialize, tools/list, tools/call, resour
 ```
 
 Live at **https://n8n-automation-hub-mcp.0019.workers.dev** (script `n8n-automation-hub-mcp`,
-account `4c4f3b018032e29c5c8c954dfed03e2d`, edge build 2.0.0).
+account `4c4f3b018032e29c5c8c954dfed03e2d`, edge build 2.0.1).
 
 ---
 

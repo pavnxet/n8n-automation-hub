@@ -11,7 +11,7 @@ const RAW = "https://raw.githubusercontent.com/pavnxet/n8n-automation-hub/main";
 const KBV = "?v=20261130";   // bump to bypass a cached upstream response
 const TTL = 3600;
 const PROTO = "2024-11-05";
-const INFO = { name: "n8n-automation-hub-worker", version: "2.0.0" };
+const INFO = { name: "n8n-automation-hub-worker", version: "2.0.1" };
 const MAXTEXT = 60000;
 const STOP = new Set("a an the of to in on for with and or is are be as at by from into your you i we it this that these those how what when which who do does can should would could my me using use used via".split(" "));
 

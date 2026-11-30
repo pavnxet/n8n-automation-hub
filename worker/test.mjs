@@ -45,7 +45,7 @@ check("health reports credentials index", hb.knowledge_base?.credentials === 322
 check("health lists sixteen tools", hb.tools.length === 16, String(hb.tools.length));
 
 const init = await rpc("initialize", { protocolVersion: "2024-11-05" });
-check("initialize returns serverInfo", init.body.result?.serverInfo?.version === "2.0.0");
+check("initialize returns serverInfo", init.body.result?.serverInfo?.version === "2.0.1");
 const list = await rpc("tools/list");
 check("tools/list returns sixteen tools", list.body.result.tools.length === 16);
 check("every tool declares a schema", list.body.result.tools.every((t) => t.inputSchema?.type === "object"));
