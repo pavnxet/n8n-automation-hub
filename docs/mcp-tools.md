@@ -389,6 +389,25 @@ All five tools need `N8N_BASE_URL` and `N8N_API_KEY`. Without them they return
 
 ---
 
+## Edge build (Cloudflare Workers)
+
+The same knowledge base, served over Streamable HTTP at
+`https://n8n-automation-hub-mcp.0019.workers.dev/mcp`. It is a **subset** — see
+[`../worker/README.md`](../worker/README.md) — with a different first move:
+
+| Tool | Why it exists |
+|---|---|
+| `search` | One query, every layer: nodes, operations, reference, credentials, community nodes, MCP servers, templates. Results are tagged with `layer` and `score`, plus a hint about the next call |
+| `search_credentials` | "what auth does this service need?" — 322 credential types with their methods |
+| `search_reference` | fuzzy search over expressions, env vars, releases and breaking changes |
+| `search_community_nodes`, `search_mcp_servers`, `search_templates` | the three catalogues, at the edge |
+| `get_docs` | the full Markdown page for a node, on demand |
+| `plan_workflow` | request → trigger, steps, operations, credentials, risks, open questions |
+| `validate_workflow` | as below, **plus** expression checks: balanced braces, unknown node references, undocumented `$globals` |
+
+Everything else (`generate_workflow`, `debug_workflow`, `analyze_data_flow`, `audit_workflow`,
+live n8n) remains Python-only.
+
 ## Resources
 
 | URI | Contents |

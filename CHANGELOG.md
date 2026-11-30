@@ -5,6 +5,54 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.7.0] — 2026-11-30
+
+The edge build became an assistant rather than a lookup table, and gained the knowledge it was
+missing.
+
+### Added — edge build 2.0 (`worker/`)
+
+- **`search`** — one query across seven layers (nodes, operations, reference, credentials,
+  community nodes, MCP servers, templates), every hit tagged with `layer` and `score`, plus a
+  hint naming the next tool to call. Replaces five orientation calls with one.
+- **`plan_workflow`** at the edge — request → trigger (schedule hour, webhook, app event),
+  ordered steps with node types and operations, credentials, connections, risks and open
+  questions. Only names nodes that exist; says so when a capability has no dedicated node.
+- **Expression validation** inside `validate_workflow`: balanced `{{ }}`, unknown
+  `$('Node')` references, and `$globals` checked against the documented expression reference.
+  `checked.expressions` is now `true`.
+- **`get_docs`** — the full Markdown page for a node, fetched on demand.
+- **`search_credentials`**, **`search_reference`**, **`search_community_nodes`**,
+  **`search_mcp_servers`**, **`search_templates`** — the three catalogues and the reference layer
+  are now reachable at the edge, not just in Python.
+- Trigger aliases are derived at load time, so "when a new row appears in Google Sheets" resolves
+  to the trigger rather than the action node.
+
+### Added — knowledge
+
+- `knowledge-base/indexes/credentials.json` — 322 credential types with their auth methods. The
+  READMEs have promised this file since 1.0.0; it never existed until now, and the edge build
+  needed one small file to answer auth questions.
+- `tools/rebuild_indexes.py` also rebuilds that index, from the credential records alone.
+
+### Fixed
+
+- `rankRows` matched whole tokens only, so `N8N_ENFORCE_SETTINGS` never found
+  `N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS`. Substring matching now applies to tokens of four
+  characters or more.
+- The planner treated "filter out previously processed" as a Filter node instead of
+  Remove Duplicates, and "summarize using an API" as the Summarize node instead of an HTTP call.
+
+### Verified
+
+- 52/52 checks in `worker/test.mjs` (up from 22), offline against the repository's own files.
+- 114 unit tests, 63 protocol checks, doc checker, validator and security scan all clean.
+- **Not verified:** a live `POST /mcp` against the edge — the sandbox cannot reach
+  `*.workers.dev`. Tool behaviour at the edge is proven by the local harness plus the deployed
+  script being byte-identical to the tested source.
+
+---
+
 ## [1.6.1] — 2026-11-30
 
 Fixed a data bug the edge deployment exposed: the trigger index disagreed with the records.

@@ -19,6 +19,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+from build_kb import write_credentials_index  # noqa: E402
 from enrich_kb import write_trigger_index  # noqa: E402
 
 
@@ -40,6 +41,11 @@ def main():
     today = __import__("time").strftime("%Y-%m-%d")
     n = write_trigger_index(args.kb, recs, today)
     print(f"triggers.json: {n} nodes")
+
+    cred_files = sorted(glob.glob(os.path.join(args.kb, "credentials", "*.json")))
+    creds = [(json.load(open(f, encoding="utf-8")), None) for f in cred_files]
+    n_cred = write_credentials_index(args.kb, creds, today)
+    print(f"credentials.json: {n_cred} types")
 
     if args.all:
         path = os.path.join(args.kb, "indexes", "nodes.jsonl")

@@ -801,6 +801,29 @@ def configure(docs_repo=None, out_dir=None):
         OUT = os.path.abspath(out_dir)
 
 
+def write_credentials_index(out_dir, cred_records, today):
+    """indexes/credentials.json — one row per credential type.
+
+    The README has promised this file since 1.0; it was never written. The edge build needs a
+    single small file to answer "what auth does this service use", so write it here.
+    """
+    rows = []
+    for rec, _md in cred_records:
+        rows.append({
+            "id": rec.get("id"),
+            "name": rec.get("name"),
+            "auth": rec.get("authentication_methods") or [],
+            "doc_url": rec.get("doc_url"),
+            "description": (rec.get("description") or "")[:200],
+        })
+    rows.sort(key=lambda r: (r["name"] or "").lower())
+    path = os.path.join(out_dir, "indexes", "credentials.json")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"generated": today, "count": len(rows), "credentials": rows}, fh,
+                  indent=1, ensure_ascii=False)
+    return len(rows)
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser(description="Build the knowledge base from an n8n-docs clone.")
@@ -844,6 +867,9 @@ def main():
             json.dump(rec, open(os.path.join(OUT, rec["files"]["json"]), "w"), indent=2, ensure_ascii=False)
             open(os.path.join(OUT, rec["files"]["markdown"]), "w").write(md)
         stats[n["cat"]] = stats.get(n["cat"], 0) + 1
+
+    n_cred = write_credentials_index(OUT, cred_records, TODAY)
+    print(f"credentials index: {n_cred} types")
 
     # ---------------- catalog
     catalog = {
@@ -925,6 +951,7 @@ def main():
             "indexes/operations.jsonl": "one line per operation - best file for 'which node does X'",
             "indexes/keywords.json": "keyword -> node ids",
             "indexes/by-category.json": "category -> node ids",
+            "indexes/credentials.json": "credential types with auth methods",
             "indexes/triggers.json": "all trigger nodes",
             "indexes/ai-tools.json": "all nodes usable as AI tools",
             "indexes/credentials.json": "credential types + auth methods",
@@ -935,6 +962,9 @@ def main():
             "schema.json": "JSON Schema for a node record",
         },
     }
+    n_cred = write_credentials_index(OUT, cred_records, TODAY)
+    print(f"credentials index: {n_cred} types")
+
     json.dump(manifest, open(os.path.join(OUT, "manifest.json"), "w"), indent=2, ensure_ascii=False)
 
     wfex = copy_workflow_examples()

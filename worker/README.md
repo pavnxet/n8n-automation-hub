@@ -9,33 +9,30 @@ POST /mcp         JSON-RPC 2.0 (MCP): initialize, tools/list, tools/call, resour
 ```
 
 Live at **https://n8n-automation-hub-mcp.0019.workers.dev** (script `n8n-automation-hub-mcp`,
-account `4c4f3b018032e29c5c8c954dfed03e2d`).
+account `4c4f3b018032e29c5c8c954dfed03e2d`, edge build 2.0.0).
 
 ---
 
 ## What it is, honestly
 
-A **subset** of `../server`. Eight tools, chosen because they are the ones that need no state and
-no Python:
+A **subset** of `../server`, chosen so an agent can do real work at the edge with no state:
+sixteen tools across four jobs.
 
-| Tool | Ported | Notes |
-|---|---|---|
-| `search_operations` | yes | same hybrid ranking: exact name → aliases → token coverage → operation name/precision |
-| `search_nodes` | yes | node-level results only |
-| `get_node` | yes | summary, plus `sections` for operations / schema / params / events / issues |
-| `get_operation` | yes | parameters and options for one operation |
-| `list_triggers` | yes | 108 trigger nodes |
-| `resolve_enum` | yes | display label → internal value |
-| `validate_workflow` | yes | required parameters (visibility-aware), types, enums, `typeVersion`, connections, duplicate names, secrets |
-| `get_reference` | yes | expressions, env vars, releases, breaking changes |
+| Job | Tools |
+|---|---|
+| **Find** | `search` (all layers at once), `search_operations`, `search_nodes`, `list_triggers`, `search_reference`, `search_credentials`, `search_community_nodes`, `search_mcp_servers`, `search_templates` |
+| **Read** | `get_node` (+ sections), `get_operation`, `get_docs` (full Markdown page), `resolve_enum`, `get_reference` |
+| **Check** | `validate_workflow` — required parameters, types, enums, `typeVersion`, connections, duplicate names, secrets, **and expressions** (balanced braces, unknown node references, undocumented `$globals`) |
+| **Propose** | `plan_workflow` — request → trigger, ordered steps, operations, credentials, connections, risks, open questions |
 
-**Not here** — they need the Python modules and stay in `../server`: `plan_workflow`,
-`generate_workflow`, `debug_workflow`, `analyze_data_flow`, `audit_workflow`,
-`search_community_nodes`, `search_mcp_servers`, and the five live-n8n tools. Expression parsing
-inside the validator is also Python-only; `checked.expressions` reports `false` so a caller can
-see the gap rather than assume coverage.
+`search` is the one to call first: one query returns ranked hits tagged by layer (nodes,
+operations, reference, credentials, community nodes, MCP servers, templates) plus a hint about
+which tool to use next. It is the difference between an agent making five calls to orient and
+making one.
 
----
+**Not here** — they need the Python modules and stay in `../server`: `generate_workflow`,
+`debug_workflow`, `analyze_data_flow`, `audit_workflow`, and the five live-n8n tools.
+`plan_workflow` at the edge plans but does not emit JSON; generation lives in Python.
 
 ## Why the data is not bundled
 
@@ -82,8 +79,8 @@ cd worker && npx wrangler deploy          # reads wrangler.toml
 ## Testing
 
 ```bash
-node worker/test.mjs      # 22 checks: protocol, the three original search regressions,
-                          # operation values, enum labels, the missing-URL validation case
+node worker/test.mjs      # 52 checks: protocol, search regressions, unified search,
+                          # every read tool, expression validation, planner behaviour
 ```
 
 The harness shims `fetch` to read the repository's own files, so it runs offline and asserts the

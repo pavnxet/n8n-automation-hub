@@ -41,6 +41,7 @@ Built for two readers at once:
 | MCP server | `server/` | Model Context Protocol server: 24 tools, 7 resources, stdlib only — plan, generate, validate, audit, debug, test | 63 protocol + 114 unit tests |
 | Community nodes | `community-nodes/` | npm index of community node packages, a top-100 ranked by real download counts, and the approved shortlist | 1,500 indexed · 100 ranked |
 | MCP servers | `mcp-servers/` | Catalogue of external MCP servers an n8n agent can call through the MCP Client Tool | 4,978 listed · 7 official |
+| Edge build | `worker/` | The same knowledge base over Streamable HTTP on Cloudflare Workers: unified cross-layer search, node/operation/docs/credential reads, schema-aware validation with expressions, and a planner | live · sixteen tools |
 | Sources | `sources/` | Registry of official and unofficial sources, with licences, quality notes and check dates | 20 sources |
 | Tooling | `tools/` | Validators, security scanner, KB, reference and MCP builders, BM25 search, node ranker | 9 scripts |
 | Templates | `templates/` | Reusable workflow patterns with a verification status per entry | 9 templates |
