@@ -492,7 +492,6 @@ async function pickOp(nodeType, clause) {
 async function plan(request, maxSteps = 8) {
   const low = ` ${request.toLowerCase()} `;
   const clauses = request.split(/\s*(?:,|;|\.\s|\bthen\b|\bafter that\b)\s*/i).map((c) => c.trim()).filter((c) => c.length > 3);
-  // trigger
   let trigger = { node_type: "n8n-nodes-base.manualTrigger", name: "Manual Trigger", confidence: 0.35, reason: "no schedule, webhook or app event was described" };
   let consumed = null;
   const hourMatch = low.match(/\b(\d{1,2})\s*(am|pm)?\b/);
@@ -516,7 +515,6 @@ async function plan(request, maxSteps = 8) {
     const cl = clause.toLowerCase();
     const all = (await mentionsIn(clause)).filter((m) => m.type !== triggerType);
     const ms = all.filter((m) => !m.trigger || !EVENT.test(cl));
-    // "filter out previously processed" is deduplication, not a Filter node
     const onlyGeneric = ms.length > 0 && ms.every((m) => /^(Filter|If|Switch|Aggregate|Summarize|Code|Set)$/i.test(m.name));
     const apiPhrase = /\b(using|via|with|through|call|calls|from)\s+(an?\s+)?api\b|\bapi call\b|\brest api\b/.test(cl);
     if (apiPhrase) {
